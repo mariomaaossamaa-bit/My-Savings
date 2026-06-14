@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Expense Tracker</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3250;
+    --accent: #6c63ff;
+    --accent2: #f7c948;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --text: #e8eaf6;
+    --muted: #7b7f9e;
+    --gold: #f7c948;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  header h1 {
+    font-size: 1.7rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 4px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 320px 1fr 300px;
+    gap: 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .card-title .dot.gold { background: var(--gold); }
+  .card-title .dot.red { background: var(--red); }
+  .card-title .dot.green { background: var(--green); }
+
+  /* ASSETS */
+  .asset-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .asset-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .asset-label .icon { font-size: 1rem; }
+
+  .asset-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .asset-value.gold-color { color: var(--gold); }
+  .asset-value.green-color { color: var(--green); }
+
+  .asset-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  input, select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  button:active { transform: scale(0.97); }
+  button:hover { opacity: 0.85; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #1a1200;
+  }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 0.78rem;
+  }
+
+  .btn-danger {
+    background: rgba(231,76,60,0.15);
+    color: var(--red);
+    border: 1px solid rgba(231,76,60,0.3);
+  }
+
+  .gold-price-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .gold-price-badge {
+    font-size: 0.75rem;
+    color: var(--gold);
+    background: rgba(247,201,72,0.1);
+    border: 1px solid rgba(247,201,72,0.25);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+
+  .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 1.5s infinite;
+    display: inline-block;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* EXPENSES */
+  .add-expense-form {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.2fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .expense-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .expense-list::-webkit-scrollbar { width: 4px; }
+  .expense-list::-webkit-scrollbar-track { background: var(--surface2); border-radius: 4px; }
+  .expense-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .expense-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .expense-item:hover { border-color: var(--accent); }
+
+  .expense-icon {
+    font-size: 1.3rem;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .expense-info { flex: 1; min-width: 0; }
+
+  .expense-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .expense-meta {
+    font-size: 0.73rem;
+    color: var(--muted);
+    margin-top: 2px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .expense-tag {
+    background: var(--bg);
+    border-radius: 4px;
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+  }
+
+  .expense-amount {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--red);
+    flex-shrink: 0;
+  }
+
+  .no-expenses {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    font-size: 0.85rem;
+  }
+
+  /* SUMMARY */
+  .summary-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .summary-label {
+    font-size: 0.73rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .summary-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .summary-sub {
+    font-size: 0.73rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .net-worth-card {
+    background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(247,201,72,0.1));
+    border: 1px solid rgba(108,99,255,0.4);
+  }
+
+  .category-breakdown {
+    margin-top: 14px;
+  }
+
+  .cat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.83rem;
+  }
+
+  .cat-row:last-child { border-bottom: none; }
+
+  .cat-name { display: flex; align-items: center; gap: 6px; }
+  .cat-amount { font-weight: 600; color: var(--red); }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    transition: width 0.4s ease;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  .filter-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .separator {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  .total-spent-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(231,76,60,0.1);
+    border: 1px solid rgba(231,76,60,0.25);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    color: var(--red);
+    font-weight: 600;
+    width: 100%;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .edit-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .edit-inline input {
+    flex: 1;
+  }
+
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💰 My Expense Tracker</h1>
+  <p>Track your dollars & gold · Log every expense · See what's left</p>
+</header>
+
+<div class="grid">
+
+  <!-- LEFT: ASSETS -->
+  <div>
+    <div class="card">
+      <div class="card-title"><span class="dot green"></span> My Assets</div>
+
+      <!-- Dollars -->
+      <div class="asset-block">
+        <div class="asset-label"><span class="icon">💵</span> Dollars (USD)</div>
+        <div class="asset-value green-color" id="display-dollars">$0.00</div>
+        <div class="asset-sub" id="display-dollars-sub">Set your starting amount below</div>
+        <div class="edit-inline">
+          <input type="number" id="input-dollars" placeholder="Enter amount in $" min="0" step="0.01">
+          <button class="btn-primary btn-sm" onclick="setDollars()">Set</button>
+        </div>
+      </div>
+
+      <!-- Gold -->
+      <div class="asset-block">
+        <div class="asset-label"><span class="icon">🪙</span> Gold</div>
+        <div class="asset-value gold-color" id="display-gold-value">$0.00</div>
+        <div class="asset-sub" id="display-gold-sub">Enter your gold weight to calculate value</div>
+
+        <div class="gold-price-row" style="margin-top:10px;">
+          <span class="live-dot" id="gold-dot" style="background:var(--muted)"></span>
+          <span class="gold-price-badge" id="gold-price-badge">Price: loading...</span>
+          <button class="btn-gold btn-sm" onclick="fetchGoldPrice()">🔄</button>
+        </div>
+
+        <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+          <input type="number" id="input-gold-weight" placeholder="Weight" min="0" step="0.01" style="flex:1">
+          <select id="input-gold-unit" style="width:80px;">
+            <option value="gram">g</option>
+            <option value="oz">oz</option>
+            <option value="tola">tola</option>
+          </select>
+          <button class="btn-gold btn-sm" onclick="setGold()">Set</button>
+        </div>
+
+        <div style="margin-top:8px; font-size:0.73rem; color:var(--muted);">
+          Or set gold price manually:
+        </div>
+        <div class="edit-inline">
+          <input type="number" id="input-manual-gold-price" placeholder="$ per troy oz" min="0" step="1">
+          <button class="btn-sm" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);" onclick="setManualGoldPrice()">Use</button>
+        </div>
+      </div>
+
+      <!-- Trip context -->
+      <div class="asset-block" style="border-color: rgba(108,99,255,0.4);">
+        <div class="asset-label"><span class="icon">✈️</span> Current Trip / Context</div>
+        <input type="text" id="input-trip" placeholder="e.g. Malaysia Trip 2025" style="margin-bottom:6px;">
+        <button class="btn-primary btn-sm" style="width:100%" onclick="setTrip()">Set Active Trip</button>
+        <div style="margin-top:8px;font-size:0.78rem;color:var(--accent);" id="active-trip-display"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIDDLE: EXPENSES -->
+  <div>
+    <div class="card">
+      <div class="card-title"><span class="dot red"></span> Expenses Log</div>
+
+      <div class="add-expense-form">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;font-weight:600;">➕ Add Expense</div>
+        <div class="form-row">
+          <input type="text" id="exp-name" placeholder="What did you spend on?">
+          <input type="number" id="exp-amount" placeholder="Amount $" min="0" step="0.01">
+          <select id="exp-currency">
+            <option value="USD">USD ($)</option>
+            <option value="MYR">MYR (RM)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="AED">AED</option>
+            <option value="SAR">SAR</option>
+          </select>
+        </div>
+        <div class="form-row-2">
+          <select id="exp-category">
+            <option value="🍽️ Food">🍽️ Food</option>
+            <option value="🏨 Hotel">🏨 Hotel</option>
+            <option value="✈️ Transport">✈️ Transport</option>
+            <option value="🛍️ Shopping">🛍️ Shopping</option>
+            <option value="🎡 Activities">🎡 Activities</option>
+            <option value="💊 Health">💊 Health</option>
+            <option value="📱 Telecom">📱 Telecom</option>
+            <option value="🧾 Other">🧾 Other</option>
+          </select>
+          <input type="date" id="exp-date">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input type="text" id="exp-note" placeholder="Note (optional)">
+          <button class="btn-primary" onclick="addExpense()" style="white-space:nowrap;padding:8px 20px;">Add →</button>
+        </div>
+        <div id="exp-error" style="color:var(--red);font-size:0.78rem;margin-top:6px;display:none;"></div>
+      </div>
+
+      <!-- Filter buttons -->
+      <div class="filter-row" id="filter-row">
+        <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      </div>
+
+      <!-- List -->
+      <div class="expense-list" id="expense-list">
+        <div class="no-expenses">No expenses yet.<br>Add your first one above! 👆</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: SUMMARY -->
+  <div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Summary</div>
+
+      <!-- Net Worth -->
+      <div class="summary-block net-worth-card">
+        <div class="summary-label">💎 Total Net Worth</div>
+        <div class="summary-value" id="sum-networth" style="font-size:1.6rem;">$0.00</div>
+        <div class="summary-sub">Cash + Gold value</div>
+      </div>
+
+      <!-- Cash remaining -->
+      <div class="summary-block">
+        <div class="summary-label">💵 Cash Remaining</div>
+        <div class="summary-value green-color" id="sum-cash">$0.00</div>
+        <div class="progress-bar"><div class="progress-fill" id="cash-bar" style="width:100%"></div></div>
+        <div class="summary-sub" id="sum-cash-sub">of <span id="sum-cash-original">$0.00</span> starting</div>
+      </div>
+
+      <!-- Gold value -->
+      <div class="summary-block">
+        <div class="summary-label">🪙 Gold Value</div>
+        <div class="summary-value gold-color" id="sum-gold">$0.00</div>
+        <div class="summary-sub" id="sum-gold-sub">–</div>
+      </div>
+
+      <div class="separator"></div>
+
+      <!-- Total spent -->
+      <div class="summary-block" style="border-color:rgba(231,76,60,0.3);">
+        <div class="summary-label">💸 Total Spent (USD)</div>
+        <div class="summary-value" style="color:var(--red)" id="sum-spent">$0.00</div>
+        <div class="summary-sub" id="sum-spent-sub">across 0 transactions</div>
+      </div>
+
+      <!-- Category breakdown -->
+      <div class="card-title" style="margin-top:16px;"><span class="dot red"></span> By Category</div>
+      <div class="category-breakdown" id="category-breakdown">
+        <div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:12px 0;">No data yet</div>
+      </div>
+
+      <div class="separator"></div>
+
+      <!-- Trip total -->
+      <div id="trip-summary" style="display:none;">
+        <div class="card-title"><span class="dot" style="background:var(--accent)"></span> <span id="trip-summary-name">Trip</span> Total</div>
+        <div class="summary-block" style="border-color:rgba(108,99,255,0.3);">
+          <div class="summary-label">Spent on this trip</div>
+          <div class="summary-value" style="color:var(--accent)" id="sum-trip">$0.00</div>
+          <div class="summary-sub" id="sum-trip-sub">0 transactions</div>
+        </div>
+      </div>
+
+      <button onclick="clearAll()" style="width:100%;background:rgba(231,76,60,0.08);color:var(--red);border:1px solid rgba(231,76,60,0.2);border-radius:8px;padding:9px;font-size:0.8rem;font-weight:600;margin-top:10px;cursor:pointer;">
+        🗑️ Clear All Data
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let state = {
+  dollars: 0,
+  goldWeight: 0,
+  goldUnit: 'gram',
+  goldPricePerOz: 0,
+  expenses: [],
+  activeTrip: '',
+  exchangeRates: { MYR: 4.47, EUR: 0.92, GBP: 0.79, AED: 3.67, SAR: 3.75 }
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('expenseTrackerState');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('expenseTrackerState', JSON.stringify(state));
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════
+//  GOLD PRICE
+// ═══════════════════════════════════════
+async function fetchGoldPrice() {
+  document.getElementById('gold-price-badge').textContent = 'Fetching...';
+  document.getElementById('gold-dot').style.background = 'var(--gold)';
+
+  try {
+    // Try metals.live free API
+    const res = await fetch('https://api.metals.live/v1/spot/gold', { signal: AbortSignal.timeout(5000) });
+    const data = await res.json();
+    const price = Array.isArray(data) ? data[0]?.price : data?.price;
+    if (price && price > 0) {
+      state.goldPricePerOz = price;
+      saveState();
+      updateGoldDisplay();
+      document.getElementById('gold-price-badge').textContent = `$${price.toFixed(2)}/oz (live)`;
+      document.getElementById('gold-dot').style.background = 'var(--green)';
+      return;
+    }
+  } catch(e) {}
+
+  // Fallback: use last known or show manual entry
+  if (state.goldPricePerOz > 0) {
+    document.getElementById('gold-price-badge').textContent = `$${state.goldPricePerOz.toFixed(2)}/oz (cached)`;
+    document.getElementById('gold-dot').style.background = 'var(--gold)';
+  } else {
+    document.getElementById('gold-price-badge').textContent = 'Set manually ↓';
+    document.getElementById('gold-dot').style.background = 'var(--red)';
+  }
+}
+
+function setManualGoldPrice() {
+  const val = parseFloat(document.getElementById('input-manual-gold-price').value);
+  if (val > 0) {
+    state.goldPricePerOz = val;
+    saveState();
+    updateGoldDisplay();
+    document.getElementById('gold-price-badge').textContent = `$${val.toFixed(2)}/oz (manual)`;
+    document.getElementById('gold-dot').style.background = 'var(--gold)';
+    document.getElementById('input-manual-gold-price').value = '';
+  }
+}
+
+function gramToOz(g) { return g / 31.1035; }
+function ozToGram(oz) { return oz * 31.1035; }
+function tolaToGram(t) { return t * 11.6638; }
+
+function getGoldValueUSD() {
+  if (!state.goldWeight || !state.goldPricePerOz) return 0;
+  let weightInOz;
+  if (state.goldUnit === 'gram') weightInOz = gramToOz(state.goldWeight);
+  else if (state.goldUnit === 'oz') weightInOz = state.goldWeight;
+  else weightInOz = gramToOz(tolaToGram(state.goldWeight));
+  return weightInOz * state.goldPricePerOz;
+}
+
+// ═══════════════════════════════════════
+//  SETTERS
+// ═══════════════════════════════════════
+function setDollars() {
+  const val = parseFloat(document.getElementById('input-dollars').value);
+  if (isNaN(val) || val < 0) return;
+  state.dollars = val;
+  saveState();
+  render();
+  document.getElementById('input-dollars').value = '';
+}
+
+function setGold() {
+  const w = parseFloat(document.getElementById('input-gold-weight').value);
+  const u = document.getElementById('input-gold-unit').value;
+  if (isNaN(w) || w < 0) return;
+  state.goldWeight = w;
+  state.goldUnit = u;
+  saveState();
+  updateGoldDisplay();
+  render();
+  document.getElementById('input-gold-weight').value = '';
+}
+
+function setTrip() {
+  const val = document.getElementById('input-trip').value.trim();
+  if (!val) return;
+  state.activeTrip = val;
+  saveState();
+  renderFilters();
+  render();
+  document.getElementById('active-trip-display').textContent = `✈️ Active: ${val}`;
+}
+
+// ═══════════════════════════════════════
+//  EXPENSES
+// ═══════════════════════════════════════
+function toUSD(amount, currency) {
+  if (currency === 'USD') return amount;
+  const rate = state.exchangeRates[currency] || 1;
+  return amount / rate;
+}
+
+function addExpense() {
+  const name = document.getElementById('exp-name').value.trim();
+  const amount = parseFloat(document.getElementById('exp-amount').value);
+  const currency = document.getElementById('exp-currency').value;
+  const category = document.getElementById('exp-category').value;
+  const date = document.getElementById('exp-date').value || new Date().toISOString().split('T')[0];
+  const note = document.getElementById('exp-note').value.trim();
+  const err = document.getElementById('exp-error');
+
+  if (!name) { showError('Please enter what you spent on'); return; }
+  if (!amount || amount <= 0) { showError('Please enter a valid amount'); return; }
+  err.style.display = 'none';
+
+  const amountUSD = toUSD(amount, currency);
+
+  state.expenses.unshift({
+    id: Date.now(),
+    name, amount, currency, amountUSD, category, date, note,
+    trip: state.activeTrip
+  });
+
+  state.dollars -= amountUSD;
+  saveState();
+  render();
+
+  // Clear form
+  document.getElementById('exp-name').value = '';
+  document.getElementById('exp-amount').value = '';
+  document.getElementById('exp-note').value = '';
+}
+
+function showError(msg) {
+  const e = document.getElementById('exp-error');
+  e.textContent = msg;
+  e.style.display = 'block';
+}
+
+function deleteExpense(id) {
+  const idx = state.expenses.findIndex(e => e.id === id);
+  if (idx === -1) return;
+  state.dollars += state.expenses[idx].amountUSD;
+  state.expenses.splice(idx, 1);
+  saveState();
+  render();
+}
+
+// ═══════════════════════════════════════
+//  FILTER
+// ═══════════════════════════════════════
+let activeFilter = 'all';
+
+function setFilter(val, btn) {
+  activeFilter = val;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderExpenseList();
+}
+
+// ═══════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════
+function fmt(n) {
+  return '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function updateGoldDisplay() {
+  const val = getGoldValueUSD();
+  const unitLabel = state.goldUnit === 'gram' ? 'g' : state.goldUnit === 'oz' ? 'oz' : 'tola';
+  document.getElementById('display-gold-value').textContent = fmt(val);
+  document.getElementById('display-gold-sub').textContent =
+    state.goldWeight ? `${state.goldWeight} ${unitLabel} · ${state.goldPricePerOz ? '$'+state.goldPricePerOz.toFixed(2)+'/oz' : 'price not set'}` : 'Enter your gold weight';
+}
+
+function render() {
+  // Dollars
+  const dollars = state.dollars;
+  document.getElementById('display-dollars').textContent = fmt(dollars);
+  document.getElementById('display-dollars').style.color = dollars < 0 ? 'var(--red)' : 'var(--green)';
+  document.getElementById('display-dollars-sub').textContent = dollars < 0 ? '⚠️ You\'re over budget!' : 'Available cash';
+
+  // Gold
+  updateGoldDisplay();
+
+  // Summary
+  const goldVal = getGoldValueUSD();
+  const netWorth = dollars + goldVal;
+  document.getElementById('sum-networth').textContent = fmt(netWorth);
+  document.getElementById('sum-networth').style.color = netWorth < 0 ? 'var(--red)' : 'var(--text)';
+  document.getElementById('sum-cash').textContent = fmt(dollars);
+  document.getElementById('sum-cash').style.color = dollars < 0 ? 'var(--red)' : 'var(--green)';
+
+  const totalSpent = state.expenses.reduce((s, e) => s + e.amountUSD, 0);
+  const original = dollars + totalSpent;
+  document.getElementById('sum-cash-original').textContent = fmt(original);
+  const pct = original > 0 ? Math.max(0, (dollars / original) * 100) : 100;
+  document.getElementById('cash-bar').style.width = pct + '%';
+
+  document.getElementById('sum-gold').textContent = fmt(goldVal);
+  document.getElementById('sum-gold-sub').textContent =
+    state.goldWeight ? `${state.goldWeight} ${state.goldUnit} @ $${(state.goldPricePerOz||0).toFixed(2)}/oz` : 'No gold set';
+
+  document.getElementById('sum-spent').textContent = fmt(totalSpent);
+  document.getElementById('sum-spent-sub').textContent = `across ${state.expenses.length} transaction${state.expenses.length !== 1 ? 's' : ''}`;
+
+  // Category breakdown
+  const cats = {};
+  state.expenses.forEach(e => {
+    cats[e.category] = (cats[e.category] || 0) + e.amountUSD;
+  });
+
+  const catEl = document.getElementById('category-breakdown');
+  if (Object.keys(cats).length === 0) {
+    catEl.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:12px 0;">No data yet</div>';
+  } else {
+    const sorted = Object.entries(cats).sort((a,b) => b[1]-a[1]);
+    catEl.innerHTML = sorted.map(([cat, amt]) => `
+      <div class="cat-row">
+        <span class="cat-name">${cat}</span>
+        <span class="cat-amount">${fmt(amt)}</span>
+      </div>
+    `).join('');
+  }
+
+  // Trip summary
+  if (state.activeTrip) {
+    const tripExp = state.expenses.filter(e => e.trip === state.activeTrip);
+    const tripTotal = tripExp.reduce((s, e) => s + e.amountUSD, 0);
+    document.getElementById('trip-summary').style.display = 'block';
+    document.getElementById('trip-summary-name').textContent = state.activeTrip;
+    document.getElementById('sum-trip').textContent = fmt(tripTotal);
+    document.getElementById('sum-trip-sub').textContent = `${tripExp.length} transaction${tripExp.length !== 1 ? 's' : ''}`;
+  }
+
+  renderExpenseList();
+  renderFilters();
+}
+
+function renderFilters() {
+  const trips = [...new Set(state.expenses.map(e => e.trip).filter(Boolean))];
+  const row = document.getElementById('filter-row');
+  const activeBtn = document.querySelector('.filter-btn.active');
+  const currentFilter = activeBtn ? activeBtn.dataset.filter : 'all';
+
+  row.innerHTML = `<button class="filter-btn ${activeFilter==='all'?'active':''}" data-filter="all" onclick="setFilter('all',this)">All</button>`;
+  trips.forEach(trip => {
+    row.innerHTML += `<button class="filter-btn ${activeFilter===trip?'active':''}" data-filter="${trip}" onclick="setFilter('${trip.replace(/'/g,"\\'")}',this)">✈️ ${trip}</button>`;
+  });
+}
+
+function renderExpenseList() {
+  const list = document.getElementById('expense-list');
+  let filtered = activeFilter === 'all'
+    ? state.expenses
+    : state.expenses.filter(e => e.trip === activeFilter);
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="no-expenses">No expenses yet.<br>Add your first one above! 👆</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(e => {
+    const icon = e.category.split(' ')[0];
+    const displayAmt = e.currency !== 'USD'
+      ? `${e.currency} ${e.amount.toFixed(2)} (${fmt(e.amountUSD)})`
+      : fmt(e.amountUSD);
+    return `
+      <div class="expense-item">
+        <div class="expense-icon">${icon}</div>
+        <div class="expense-info">
+          <div class="expense-name">${e.name}</div>
+          <div class="expense-meta">
+            <span>${e.date}</span>
+            <span class="expense-tag">${e.category.split(' ').slice(1).join(' ')}</span>
+            ${e.trip ? `<span class="expense-tag" style="color:var(--accent);border-color:rgba(108,99,255,0.3)">✈️ ${e.trip}</span>` : ''}
+            ${e.note ? `<span>· ${e.note}</span>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <div class="expense-amount">-${displayAmt}</div>
+          <button class="btn-danger btn-sm" onclick="deleteExpense(${e.id})">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+//  CLEAR
+// ═══════════════════════════════════════
+function clearAll() {
+  if (!confirm('Clear ALL data? This cannot be undone.')) return;
+  state = {
+    dollars: 0, goldWeight: 0, goldUnit: 'gram',
+    goldPricePerOz: state.goldPricePerOz,
+    expenses: [], activeTrip: '',
+    exchangeRates: state.exchangeRates
+  };
+  activeFilter = 'all';
+  saveState();
+  render();
+  document.getElementById('active-trip-display').textContent = '';
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+function init() {
+  // Set today's date as default
+  document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+
+  loadState();
+  render();
+  fetchGoldPrice();
+
+  if (state.activeTrip) {
+    document.getElementById('active-trip-display').textContent = `✈️ Active: ${state.activeTrip}`;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
